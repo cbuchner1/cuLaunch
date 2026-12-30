@@ -25,7 +25,7 @@ shape was chosen.
 cuLaunch is the small neutral layer for those decisions. Jacusi keeps its
 solver traits and measurements, cuSTL keeps its execution-policy adapters, and
 both consume the same plan, scratch, device-property, and launch helpers.
-CUDAManagedHeap remains the allocator and multi-device model; cuLaunch does not
+cuManaged remains the allocator and multi-device model; cuLaunch does not
 depend on heap internals.
 
 ## Overview
