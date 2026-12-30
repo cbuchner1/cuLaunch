@@ -1,0 +1,98 @@
+# Contributing to cuLaunch
+
+Thank you for considering a contribution. cuLaunch is licensed under the MIT
+License; see [LICENSE](LICENSE). By making a contribution, you agree that your
+contribution is licensed under those terms. No separate contributor license
+agreement is required.
+
+## Developer Certificate of Origin 1.1
+
+Every commit you author must carry a sign-off certifying the following text.
+The text below is the Developer Certificate of Origin 1.1, used verbatim.
+
+```text
+Developer Certificate of Origin
+Version 1.1
+
+Copyright (C) 2004, 2006 The Linux Foundation and its contributors.
+
+Everyone is permitted to copy and distribute verbatim copies of this
+license document, but changing it is not allowed.
+
+
+Developer's Certificate of Origin 1.1
+
+By making a contribution to this project, I certify that:
+
+(a) The contribution was created in whole or in part by me and I
+    have the right to submit it under the open source license
+    indicated in the file; or
+
+(b) The contribution is based upon previous work that, to the best
+    of my knowledge, is covered under an appropriate open source
+    license and I have the right under that license to submit that
+    work with modifications, whether created in whole or in part
+    by me, under the same open source license (unless I am
+    permitted to submit under a different license), as indicated
+    in the file; or
+
+(c) The contribution was provided directly to me by some other
+    person who certified (a), (b) or (c) and I have not modified
+    it.
+
+(d) I understand and agree that this project and the contribution
+    are public and that a record of the contribution (including all
+    personal information I submit with it, including my sign-off) is
+    maintained indefinitely and may be redistributed consistent with
+    this project or the open source license(s) involved.
+```
+
+The canonical text is available at <https://developercertificate.org/>.
+
+## Reference development environment
+
+The maintainer's reference environment is Ubuntu 22.04 with Clang 22 and the
+CUDA 12.9 toolkit, on an NVIDIA Titan V (compute capability 7.0) with an Intel
+Xeon E3-1271 v3 CPU. The Titan V does not support CUDA 13.
+
+## Signing off
+
+Add a sign-off line to every commit you author:
+
+```text
+Signed-off-by: Your Name <your.email@example.com>
+```
+
+Use your real name and a valid email address, and use the same identity as the
+commit author. The easiest way is:
+
+```bash
+git commit -s
+```
+
+The sign-off must be a separate line in the commit message. If you have
+already committed, you can amend the commit with:
+
+```bash
+git commit --amend -s --no-edit
+```
+
+## Documentation
+
+The published documentation is built from the Markdown guides in `docs/` and
+Doxygen comments in the public headers under `include/cu_launch/`. Public API
+changes should add or update Doxygen comments for the affected classes and
+functions.
+
+To build locally:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r docs/requirements.txt
+python docs/prepare_doxygen_input.py
+doxygen docs/Doxyfile
+sphinx-build -W --keep-going -b html docs build/docs/html
+```
+
+Open `build/docs/html/index.html` to inspect the result.

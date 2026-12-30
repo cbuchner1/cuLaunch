@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+#
+# Copyright (C) 2026 Christian Buchner
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+if(@CU_LAUNCH_HOST_ONLY@)
+  # Host-only planning has no external dependency.
+else()
+  find_dependency(CUDAToolkit)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/cu_launchTargets.cmake")
+
+check_required_components(cu_launch)
