@@ -203,4 +203,111 @@ namespace
                   output, 1));
     ASSERT_EQ(cudaSuccess, ::cudaFree(output));
   }
+
+  TEST_F(LaunchTest, ShapeRequestAndPreparedLaunch)
+  {
+    int* output = nullptr;
+    ASSERT_EQ(cudaSuccess, ::cudaMalloc(&output, sizeof(int)));
+
+    cu_launch::LaunchRequest request;
+    request.scope = cu_launch::ScopeKind::Block;
+    request.grid = cu_launch::Dim3{1, 1, 1};
+    request.block = cu_launch::Dim3{32, 1, 1};
+    const auto plan =
+        cu_launch::make_launch_plan_from_shape(device, request);
+
+    cu_launch::PreparedLaunch prepared;
+    ASSERT_EQ(cudaSuccess,
+              cu_launch::prepare_launch(add_kernel, plan, prepared));
+    EXPECT_EQ(cudaSuccess,
+              cu_launch::launch_prepared(
+                  add_kernel, prepared, static_cast<cudaStream_t>(0),
+                  output, 314));
+    ASSERT_EQ(cudaSuccess, ::cudaDeviceSynchronize());
+
+    int hostValue = 0;
+    ASSERT_EQ(cudaSuccess,
+              ::cudaMemcpy(&hostValue, output, sizeof(int),
+                           cudaMemcpyDeviceToHost));
+    EXPECT_EQ(hostValue, 314);
+    EXPECT_EQ(cudaErrorInvalidValue,
+              cu_launch::launch_prepared(
+                  dynamic_shared_kernel, prepared,
+                  static_cast<cudaStream_t>(0), output));
+    ASSERT_EQ(cudaSuccess, ::cudaFree(output));
+  }
+
+  TEST_F(LaunchTest, PreparedCooperativeGridLaunch)
+  {
+    if(!device.supportsCooperativeLaunch)
+      GTEST_SKIP() << "device does not support cooperative launch";
+
+    int* output = nullptr;
+    ASSERT_EQ(cudaSuccess, ::cudaMalloc(&output, 2 * sizeof(int)));
+
+    cu_launch::LaunchRequest request;
+    request.scope = cu_launch::ScopeKind::Grid;
+    request.grid = cu_launch::Dim3{2, 1, 1};
+    request.block = cu_launch::Dim3{64, 1, 1};
+    const auto plan =
+        cu_launch::make_launch_plan_from_shape(device, request);
+
+    cu_launch::PreparedLaunch prepared;
+    ASSERT_EQ(cudaSuccess,
+              cu_launch::prepare_launch(cooperative_kernel, plan, prepared));
+    ASSERT_EQ(cudaSuccess,
+              cu_launch::launch_prepared(
+                  cooperative_kernel, prepared,
+                  static_cast<cudaStream_t>(0), output));
+    ASSERT_EQ(cudaSuccess, ::cudaDeviceSynchronize());
+
+    int hostValues[2] = {-1, -1};
+    ASSERT_EQ(cudaSuccess,
+              ::cudaMemcpy(hostValues, output, 2 * sizeof(int),
+                           cudaMemcpyDeviceToHost));
+    EXPECT_EQ(hostValues[0], 0);
+    EXPECT_EQ(hostValues[1], 1);
+    ASSERT_EQ(cudaSuccess, ::cudaFree(output));
+  }
+
+  TEST_F(LaunchTest, ShapeRequestOptInDynamicShared)
+  {
+    if(device.sharedMemPerBlockOptin <= device.sharedMemPerBlock)
+      GTEST_SKIP() << "device has no opt-in shared-memory capacity";
+    const std::size_t requested = device.sharedMemPerBlock + 64;
+    if(requested > device.sharedMemPerBlockOptin)
+      GTEST_SKIP() << "not enough opt-in shared memory for this test";
+
+    int* output = nullptr;
+    ASSERT_EQ(cudaSuccess, ::cudaMalloc(&output, sizeof(int)));
+
+    cu_launch::LaunchRequest request;
+    request.scope = cu_launch::ScopeKind::Block;
+    request.grid = cu_launch::Dim3{1, 1, 1};
+    request.block = cu_launch::Dim3{32, 1, 1};
+    request.dynamicSharedBytes = requested;
+    request.allowOptIn = true;
+    const auto plan =
+        cu_launch::make_launch_plan_from_shape(device, request);
+    ASSERT_TRUE(plan.requiresOptIn);
+    ASSERT_EQ(plan.scratch.granularity,
+              cu_launch::ScratchGranularity::PerBlock);
+
+    cu_launch::PreparedLaunch prepared;
+    ASSERT_EQ(cudaSuccess,
+              cu_launch::prepare_launch(
+                  dynamic_shared_kernel, plan, prepared));
+    EXPECT_EQ(cudaSuccess,
+              cu_launch::launch_prepared(
+                  dynamic_shared_kernel, prepared,
+                  static_cast<cudaStream_t>(0), output));
+    ASSERT_EQ(cudaSuccess, ::cudaDeviceSynchronize());
+
+    int hostValue = 0;
+    ASSERT_EQ(cudaSuccess,
+              ::cudaMemcpy(&hostValue, output, sizeof(int),
+                           cudaMemcpyDeviceToHost));
+    EXPECT_EQ(hostValue, 73);
+    ASSERT_EQ(cudaSuccess, ::cudaFree(output));
+  }
 } // namespace

@@ -20,7 +20,8 @@ namespace cu_launch
     Thread = 0,
     Tile = 1,
     Block = 2,
-    Grid = 3
+    Grid = 3,
+    Unspecified = 4
   };
 
   /** Return a stable lowercase name for diagnostics and profiles. */
@@ -36,6 +37,8 @@ namespace cu_launch
         return "block";
       case ScopeKind::Grid:
         return "grid";
+      case ScopeKind::Unspecified:
+        return "unspecified";
     }
     return "unknown";
   }
@@ -45,7 +48,8 @@ namespace cu_launch
    *
    * Grid scope has no per-block shared scratch; its groupsPerBlock value is
    * zero. For Block scope the whole block is one group. For Tile scope the
-   * block must be exactly divisible by tileSize.
+   * block must be exactly divisible by tileSize. Unspecified carries no team
+   * size semantics and uses one marker group.
    */
   struct ScopeMapping
   {
@@ -59,7 +63,8 @@ namespace cu_launch
   /** Whether this scope can use per-block shared scratch in the current model. */
   constexpr bool scope_supports_shared_scratch(ScopeKind kind) noexcept
   {
-    return kind != ScopeKind::Grid;
+    return kind == ScopeKind::Thread || kind == ScopeKind::Tile ||
+           kind == ScopeKind::Block;
   }
 
   /**
@@ -89,6 +94,13 @@ namespace cu_launch
     }
 
     if(kind == ScopeKind::Block)
+    {
+      result.groupsPerBlock = 1;
+      result.valid = true;
+      return result;
+    }
+
+    if(kind == ScopeKind::Unspecified)
     {
       result.groupsPerBlock = 1;
       result.valid = true;

@@ -8,6 +8,7 @@
 
 #include <cu_launch/device_properties.hpp>
 #include <cu_launch/launch_plan.hpp>
+#include <cu_launch/launch_request.hpp>
 #include <cu_launch/launcher.hpp>
 #include <cu_launch/scope.hpp>
 #include <cu_launch/scratch.hpp>

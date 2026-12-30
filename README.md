@@ -36,17 +36,21 @@ package and target name `cu_launch` / `cu_launch::cu_launch`.
 The first implementation phase provides:
 
 - `ScopeKind`, `ScopeMapping`, and host/device group mapping helpers for
-  Thread, Tile, Block, and Grid scopes;
+  Thread, Tile, Block, Grid, and Unspecified scopes;
 - per-device `DeviceProperties` with a device-ordinal cache, kernel limits, and
   occupancy queries;
 - `ScratchRequest` and `ScratchPlan` with explicit `Disabled`,
-  `FitIfAvailable`, and `Require` modes, shared placement, alignment, opt-in,
-  and fallback statuses;
+  `FitIfAvailable`, and `Require` modes, per-group/per-block granularity,
+  shared placement, alignment, opt-in, and fallback statuses;
 - `LaunchPlan` with target device identity, scope/shape, scratch metadata,
   batch hints, occupancy, carveout, and plan version;
+- `LaunchRequest` and `make_launch_plan_from_shape` for raw grid/block and
+  per-block dynamic shared-memory legacy paths;
 - `launch_with_plan` with device validation, max-dynamic-shared opt-in,
   per-launch carveout attributes on CUDA 12.9+, cooperative-grid occupancy
-  checks, and error propagation;
+  checks, and error propagation; the stream argument is explicit;
+- `PreparedLaunch`/`prepare_launch`/`launch_prepared` for caching kernel
+  properties and cooperative occupancy across repeated launches;
 - Jacusi and cuSTL adapters, including cuSTL's `thread_scope` and plan-aware
   launch entry points.
 
@@ -112,7 +116,12 @@ const auto plan = cu_launch::make_launch_plan(
     50);
 
 // launch_with_plan(kernel, plan, stream, args...) validates the plan,
-// applies opt-in/carveout, and launches.
+// applies opt-in/carveout, and launches. An explicit stream is required.
+//
+// Legacy shape callers can use:
+//   cu_launch::LaunchRequest request{...};
+//   const auto plan = cu_launch::make_launch_plan_from_shape(device, request);
+// and repeated launches can use prepare_launch()/launch_prepared().
 ```
 
 ## Documentation
@@ -120,6 +129,7 @@ const auto plan = cu_launch::make_launch_plan(
 - [Design and implementation status](docs/design.md)
 - [Testing tiers](docs/testing.md)
 - [API reference](docs/api/index.md)
+- [Launch request helper](docs/api/request.md)
 
 ## License
 

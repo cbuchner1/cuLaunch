@@ -10,8 +10,8 @@ DOXYGEN_XML = ROOT / "build" / "docs" / "doxygen" / "xml"
 project = "cuLaunch"
 author = "Christian Buchner"
 copyright = "2026, Christian Buchner"
-version = "0.1.0"
-release = "0.1.0"
+version = "0.2.0"
+release = "0.2.0"
 
 extensions = [
     "myst_parser",
@@ -34,6 +34,6 @@ myst_heading_anchors = 3
 myst_enable_extensions = ["colon_fence", "deflist"]
 
 html_theme = "furo"
-html_title = "cuLaunch 0.1.0 documentation"
+html_title = "cuLaunch 0.2.0 documentation"
 html_baseurl = "https://cbuchner1.github.io/cuLaunch/"
 html_static_path = []

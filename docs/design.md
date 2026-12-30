@@ -27,16 +27,19 @@ in Jacusi and cuSTL.
 | Tile | block threads / tile size | linear thread id / tile size |
 | Block | 1 | 0 |
 | Grid | 0 (no per-block shared scratch) | n/a |
+| Unspecified | 1 marker group | n/a |
 
 The device helpers in `scope.hpp` use the same formulas. Tile scope requires
-the block thread count to be divisible by the tile size.
+the block thread count to be divisible by the tile size. Unspecified carries no
+team-size semantics and is used for legacy coalesced/scope-agnostic launch
+paths.
 
 ## Scratch planning
 
 `ScratchRequest` declares mode, placement, unaligned bytes per group,
 alignment, and whether opt-in is allowed. `plan_scratch()` returns a
 `ScratchPlan` with the aligned per-group size, group count, dynamic shared
-bytes, fit state, opt-in requirement, and one of:
+bytes, fit state, opt-in requirement, granularity, and one of:
 
 - `Disabled`, `Heap`, `ZeroBytes`, `InvalidRequest`, `UnsupportedScope`;
 - `FitsDefaultLimit`, `FitsOptInLimit`;
@@ -44,8 +47,9 @@ bytes, fit state, opt-in requirement, and one of:
 
 `FitIfAvailable` preserves the solver's heap fallback. `Require` is reported
 through the status so callers can fail planning instead of silently launching
-without scratch. The launcher revalidates the plan against the actual kernel
-and device.
+without scratch. `ScratchGranularity::PerGroup` is the solver scratch model;
+`PerBlock` is one raw per-block dynamic shared region used by legacy shape
+plans. The launcher revalidates the plan against the actual kernel and device.
 
 ## Launch plan
 
@@ -71,6 +75,12 @@ plans and preserves their dynamic shared request and shape. cuSTL's
    on CUDA 12.9+ (function-attribute fallback otherwise);
 6. launches ordinary or cooperative kernels and propagates every runtime
    error.
+
+The stream argument is explicit; cuLaunch intentionally has no default-stream
+overload because `launch_with_plan(kernel, plan, 0, ...)` would be ambiguous
+with a literal `0` first kernel argument. `prepare_launch()` caches kernel
+properties and cooperative occupancy for repeated launches with the same plan;
+`launch_prepared()` still validates device identity and the plan on each call.
 
 ## Adapters
 

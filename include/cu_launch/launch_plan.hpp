@@ -136,6 +136,17 @@ namespace cu_launch
         return plan_invalid("scratch metadata and dynamic shared bytes disagree");
       if(plan.requiresOptIn != plan.scratch.requiresOptIn)
         return plan_invalid("opt-in metadata disagrees with scratch plan");
+      if(plan.scratch.granularity == ScratchGranularity::PerBlock)
+      {
+        if(plan.scratch.groupsPerBlock != 1)
+          return plan_invalid("block-level scratch must use one marker group");
+        if(plan.scratch.bytesPerGroup != plan.dynamicSharedBytes)
+          return plan_invalid("block-level scratch size disagrees with dynamic shared bytes");
+      }
+      else if(plan.scratch.groupsPerBlock != plan.groupsPerBlock)
+      {
+        return plan_invalid("per-group scratch groups disagree with scope mapping");
+      }
     }
     else
     {

@@ -10,5 +10,6 @@ scope
 device
 scratch
 plan
+request
 launcher
 ```

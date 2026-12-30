@@ -3,6 +3,7 @@
 // Copyright (C) 2026 Christian Buchner
 
 #include <cu_launch/launch_plan.hpp>
+#include <cu_launch/launch_request.hpp>
 #include <cu_launch/scratch.hpp>
 
 #include <gtest/gtest.h>
@@ -70,6 +71,13 @@ TEST(CuLaunchPlan, ScopeMapping)
   EXPECT_TRUE(grid.valid);
   EXPECT_EQ(grid.groupsPerBlock, 0u);
   EXPECT_FALSE(cu_launch::scope_supports_shared_scratch(ScopeKind::Grid));
+
+  auto unspecified =
+      cu_launch::make_scope_mapping(ScopeKind::Unspecified, 128);
+  EXPECT_TRUE(unspecified.valid);
+  EXPECT_EQ(unspecified.groupsPerBlock, 1u);
+  EXPECT_FALSE(
+      cu_launch::scope_supports_shared_scratch(ScopeKind::Unspecified));
 
   auto invalidTile = cu_launch::make_scope_mapping(ScopeKind::Tile, 128, 10);
   EXPECT_FALSE(invalidTile.valid);
@@ -254,5 +262,90 @@ TEST(CuLaunchPlan, CooperativeGridValidation)
   noCooperative.supportsCooperativeLaunch = false;
   EXPECT_FALSE(cu_launch::validate_launch_plan(
                    plan, noCooperative, kernel, &occupancy)
+                   .valid);
+}
+
+TEST(CuLaunchPlan, ShapeRequestPlan)
+{
+  const auto device = make_device();
+  cu_launch::LaunchRequest request;
+  request.scope = cu_launch::ScopeKind::Block;
+  request.grid = cu_launch::Dim3{1, 1, 1};
+  request.block = cu_launch::Dim3{64, 1, 1};
+  request.dynamicSharedBytes = 4096;
+
+  const auto plan = cu_launch::make_launch_plan_from_shape(device, request);
+  EXPECT_EQ(plan.dynamicSharedBytes, 4096u);
+  EXPECT_TRUE(plan.scratch.useScratch);
+  EXPECT_FALSE(plan.requiresOptIn);
+  EXPECT_EQ(plan.scratch.granularity,
+            cu_launch::ScratchGranularity::PerBlock);
+  EXPECT_EQ(plan.scratch.groupsPerBlock, 1u);
+  EXPECT_EQ(plan.scratch.bytesPerGroup, 4096u);
+  EXPECT_EQ(plan.scratch.status,
+            cu_launch::ScratchStatus::FitsDefaultLimit);
+  EXPECT_TRUE(cu_launch::validate_launch_plan(
+                  plan, device, cu_launch::KernelProperties{})
+                  .valid);
+
+  auto optIn = request;
+  optIn.dynamicSharedBytes = 50000;
+  optIn.allowOptIn = true;
+  const auto optInPlan = cu_launch::make_launch_plan_from_shape(
+      device, optIn);
+  EXPECT_TRUE(optInPlan.requiresOptIn);
+  EXPECT_EQ(optInPlan.scratch.status,
+            cu_launch::ScratchStatus::FitsOptInLimit);
+  EXPECT_TRUE(cu_launch::validate_launch_plan(
+                  optInPlan, device, cu_launch::KernelProperties{})
+                  .valid);
+
+  auto disallowed = optIn;
+  disallowed.allowOptIn = false;
+  const auto disallowedPlan =
+      cu_launch::make_launch_plan_from_shape(device, disallowed);
+  EXPECT_FALSE(disallowedPlan.scratch.useScratch);
+  EXPECT_EQ(disallowedPlan.scratch.status,
+            cu_launch::ScratchStatus::OptInDisallowed);
+  EXPECT_FALSE(cu_launch::validate_launch_plan(
+                   disallowedPlan, device,
+                   cu_launch::KernelProperties{})
+                   .valid);
+
+  auto tooLarge = request;
+  tooLarge.dynamicSharedBytes = 120000;
+  const auto tooLargePlan =
+      cu_launch::make_launch_plan_from_shape(device, tooLarge);
+  EXPECT_FALSE(tooLargePlan.scratch.useScratch);
+  EXPECT_EQ(tooLargePlan.scratch.status,
+            cu_launch::ScratchStatus::ExceedsDeviceLimit);
+  EXPECT_FALSE(cu_launch::validate_launch_plan(
+                   tooLargePlan, device, cu_launch::KernelProperties{})
+                   .valid);
+}
+
+TEST(CuLaunchPlan, ShapeRequestUnspecifiedScope)
+{
+  const auto device = make_device();
+  cu_launch::LaunchRequest request;
+  request.scope = cu_launch::ScopeKind::Unspecified;
+  request.grid = cu_launch::Dim3{1, 1, 1};
+  request.block = cu_launch::Dim3{32, 1, 1};
+  request.dynamicSharedBytes = 1024;
+
+  auto plan = cu_launch::make_launch_plan_from_shape(device, request);
+  EXPECT_EQ(plan.scope, cu_launch::ScopeKind::Unspecified);
+  EXPECT_EQ(plan.groupsPerBlock, 1u);
+  EXPECT_EQ(plan.scratch.granularity,
+            cu_launch::ScratchGranularity::PerBlock);
+  EXPECT_TRUE(cu_launch::validate_launch_plan(
+                  plan, device, cu_launch::KernelProperties{})
+                  .valid);
+
+  auto badGranularity = plan;
+  badGranularity.scratch.groupsPerBlock = 2;
+  EXPECT_FALSE(cu_launch::validate_launch_plan(
+                   badGranularity, device,
+                   cu_launch::KernelProperties{})
                    .valid);
 }

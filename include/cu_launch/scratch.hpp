@@ -44,6 +44,20 @@ namespace cu_launch
   };
 
   /**
+   * Granularity of the dynamic shared-memory request in a ScratchPlan.
+   *
+   * PerGroup is solver scratch multiplied by the scope's groups per block.
+   * PerBlock is one raw dynamic shared allocation for the whole block, as
+   * passed by legacy launch helpers. PerBlock plans use one marker group and
+   * store the whole block request in bytesPerGroup.
+   */
+  enum class ScratchGranularity
+  {
+    PerGroup,
+    PerBlock
+  };
+
+  /**
    * Solver-owned scratch request.
    *
    * bytesPerGroup is the unaligned per-group payload requested by the solver.
@@ -71,6 +85,7 @@ namespace cu_launch
     unsigned int groupsPerBlock = 0;
     std::size_t dynamicSharedBytes = 0;
     ScratchStatus status = ScratchStatus::Disabled;
+    ScratchGranularity granularity = ScratchGranularity::PerGroup;
   };
 
   /** True for statuses that permit shared-scratch use. */
@@ -104,6 +119,7 @@ namespace cu_launch
   {
     ScratchPlan plan;
     plan.placement = request.placement;
+    plan.granularity = ScratchGranularity::PerGroup;
     plan.groupsPerBlock = mapping.groupsPerBlock;
 
     if(request.mode == ScratchMode::Disabled)

@@ -9,6 +9,9 @@
 ```{doxygenenum} cu_launch::ScratchStatus
 ```
 
+```{doxygenenum} cu_launch::ScratchGranularity
+```
+
 ```{doxygenstruct} cu_launch::ScratchRequest
 ```
 
