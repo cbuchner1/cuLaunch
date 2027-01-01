@@ -36,6 +36,13 @@ ctest --preset clang --output-on-failure
 
 The host-only build does not build CUDA tests.
 
+The `clang` and `nvcc` presets do not pin `CMAKE_CUDA_ARCHITECTURES`. A
+top-level configure auto-selects compatible installed GPU architectures
+(compute capability 6.0 or newer) when `CMAKE_CUDA_ARCHITECTURES` and
+`CUDAARCHS` are unset, falling back to 70 for CUDA 12.x or 75 for CUDA 13.x.
+Set `CMAKE_CUDA_ARCHITECTURES` or `CUDAARCHS` explicitly to override. With CUDA
+13.x, Clang as the CUDA compiler requires Clang 22+ and CMake 4.5+.
+
 ## Sanitizers
 
 Host-only builds can use the `host-sanitize` preset for AddressSanitizer and

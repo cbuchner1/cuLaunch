@@ -59,12 +59,30 @@ remaining solver migration phases are deferred to a follow-up goal.
 
 ## Requirements
 
-- CMake 3.20 or newer
+- CMake 3.20 or newer; CMake 4.5 or newer when Clang is used with CUDA 13.x
 - C++20
 - CUDA 12.9 or newer for device builds
+- Clang 20+ when Clang is the CUDA compiler; Clang 22+ with CUDA 13.x
+- CUDA compute capability 6.0 or newer for cooperative Grid-scope launches
 - CUDA-capable device for device tests
 
 Host-only builds need no CUDA Toolkit and exercise the pure planning layer.
+
+When `CMAKE_CUDA_ARCHITECTURES` and `CUDAARCHS` are unset, a top-level CUDA
+build detects the NVIDIA GPUs installed on the build host with `nvidia-smi` and
+selects every architecture supported by the CUDA Toolkit
+(`nvcc --list-gpu-arch`) from compute capability 6.0 onward. Installed GPUs
+that are below 6.0 or unsupported by the toolkit are reported and ignored. If
+detection is unavailable, the build is cross-compiling, or no compatible GPU is
+found, the portable fallback is 70 for CUDA 12.x and 75 for CUDA 13.x. Explicit
+`CMAKE_CUDA_ARCHITECTURES` values (including CMake's `native` value with CMake
+3.24+) and `CUDAARCHS` always win. Detection is top-level only; subproject
+builds use the parent's architecture setting when present, otherwise the
+portable fallback. Detected architectures are normal CMake entries, so both
+real and virtual code is generated. The selected list is cached in the build
+tree; use a fresh build tree or an explicit list after changing GPUs. Set
+`CMAKE_CUDA_ARCHITECTURES` explicitly for reproducible, CI, or cross-compiled
+builds.
 
 ## Building
 
