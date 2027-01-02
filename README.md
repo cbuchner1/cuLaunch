@@ -22,7 +22,7 @@ to use, and whether a cooperative grid fits on the selected device. Repeating
 that machinery in every library makes policies drift and hides why a launch
 shape was chosen.
 
-cuLaunch is the small neutral layer for those decisions. Jacusi keeps its
+cuLaunch is the small neutral layer for those decisions. cuDense keeps its
 solver traits and measurements, cuSTL keeps its execution-policy adapters, and
 both consume the same plan, scratch, device-property, and launch helpers.
 cuManaged remains the allocator and multi-device model; cuLaunch does not
@@ -51,7 +51,7 @@ The first implementation phase provides:
   checks, and error propagation; the stream argument is explicit;
 - `PreparedLaunch`/`prepare_launch`/`launch_prepared` for caching kernel
   properties and cooperative occupancy across repeated launches;
-- Jacusi and cuSTL adapters, including cuSTL's `thread_scope` and plan-aware
+- cuDense and cuSTL adapters, including cuSTL's `thread_scope` and plan-aware
   launch entry points.
 
 JSON tuning profiles, runtime autotune, compound-pipeline policy, and the
@@ -107,7 +107,7 @@ cmake --install build/clang --prefix /path/to/cu_launch/install
 ```
 
 Set `CMAKE_PREFIX_PATH` to that prefix when configuring consumers such as
-Jacusi and cuSTL.
+cuDense and cuSTL.
 
 ## Quick start
 

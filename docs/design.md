@@ -3,7 +3,7 @@
 cuLaunch is the neutral launch-policy core described in the combined
 launch-policy design. It owns generic launch mechanics; solver traits,
 workspace layouts, built-in solver profiles, and algorithm profitability remain
-in Jacusi and cuSTL.
+in cuDense and cuSTL.
 
 ## Layers
 
@@ -57,8 +57,8 @@ plans. The launcher revalidates the plan against the actual kernel and device.
 shape, group count, scratch metadata, dynamic shared bytes, opt-in flag,
 carveout percentage, batch hints, occupancy, and plan version.
 
-Legacy Jacusi launch plans remain valid for existing launch helpers. The
-adapter in `Jacusi/backend/cu_launch_adapter.hpp` converts them to neutral
+Legacy cuDense launch plans remain valid for existing launch helpers. The
+adapter in `cu_dense/backend/cu_launch_adapter.hpp` converts them to neutral
 plans and preserves their dynamic shared request and shape. cuSTL's
 `launch_with_plan` consumes neutral plans and validates the selected host scope.
 
@@ -84,7 +84,7 @@ properties and cooperative occupancy for repeated launches with the same plan;
 
 ## Adapters
 
-- **Jacusi** keeps its existing `LaunchPlan`, `BlockSolverPolicy`, and
+- **cuDense** keeps its existing `LaunchPlan`, `BlockSolverPolicy`, and
   `BatchLaunchPolicy`. It adds neutral-plan conversion, scope mapping, and
   plan-aware launch helpers without changing existing launch behavior.
 - **cuSTL** adds `execution::thread_scope` and plan-aware launch helpers in
@@ -94,8 +94,8 @@ properties and cooperative occupancy for repeated launches with the same plan;
 ## Deferred work
 
 - JSON profile schema `cu.launch-policy.v1` (with a
-  `jacusi.launch-policy.v1` compatibility alias), parser, matching, and
+  `cu_dense.launch-policy.v1` compatibility alias), parser, matching, and
   built-in profile registry;
 - opt-in runtime autotune and profile export;
 - solver/benchmark policy migration and full scratch-setter integration;
-- compound-pipeline policy and mixed cuSTL/Jacusi benchmark cases.
+- compound-pipeline policy and mixed cuSTL/cuDense benchmark cases.

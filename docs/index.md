@@ -2,7 +2,7 @@
 
 cuLaunch is a small neutral C++20 header-only library for CUDA launch plans,
 scratch admission, scope mapping, device properties, and plan-aware launches.
-It is shared by Jacusi and cuSTL but does not depend on either library or on
+It is shared by cuDense and cuSTL but does not depend on either library or on
 cuManaged.
 
 The first implementation phase covers the plan/scratch/scope contracts and the

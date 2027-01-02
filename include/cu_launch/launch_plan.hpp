@@ -45,7 +45,7 @@ namespace cu_launch
    *
    * The plan is deliberately plain data so it can be inspected, copied, and
    * exposed by adapters. Its fields follow the combined launch-policy design;
-   * legacy solver-policy metadata is retained for compatibility with Jacusi's
+   * legacy solver-policy metadata is retained for compatibility with cuDense's
    * existing launch-plan inspection tests.
    */
   struct LaunchPlan

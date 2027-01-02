@@ -51,9 +51,9 @@ UndefinedBehaviorSanitizer coverage. CUDA tests can be run with
 
 ## Consumer tests
 
-The Jacusi and cuSTL adapters are exercised in their own repositories:
+The cuDense and cuSTL adapters are exercised in their own repositories:
 
-- Jacusi `CuLaunchAdapter` tests convert legacy block/tile plans and launch
+- cuDense `CuLaunchAdapter` tests convert legacy block/tile plans and launch
   kernels from neutral plans.
 - cuSTL `LaunchPlanTest` tests `thread_scope`, plan-aware block launches,
   cooperative Grid plans, and scope-mismatch rejection.

@@ -9,10 +9,10 @@
 namespace cu_launch
 {
   /**
-   * Neutral execution-scope kinds shared by Jacusi and cuSTL.
+   * Neutral execution-scope kinds shared by cuDense and cuSTL.
    *
    * The numeric values are intentionally stable: future profile and plan
-   * serialization may use them. The semantics match Jacusi's MatrixScope and
+   * serialization may use them. The semantics match cuDense's MatrixScope and
    * cuSTL's host-side scope tags.
    */
   enum class ScopeKind : std::uint8_t
